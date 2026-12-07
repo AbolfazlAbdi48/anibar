@@ -1,0 +1,162 @@
+/* ---------------------------------------------------------
+   Sea Shipment Tabs
+--------------------------------------------------------- */
+
+.sea-admin-tabs {
+    position: relative;
+    isolation: isolate;
+
+    display: flex;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    gap: 0;
+
+    width: 100%;
+    margin: 0 0 20px;
+    padding: 0;
+
+    background: transparent;
+    border: none;
+    border-radius: 0;
+
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+/* Horizontal line behind tabs */
+.sea-admin-tabs::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    height: 1px;
+    background: var(--hairline-color, #ccc);
+    z-index: 0;
+}
+
+/* ---------------------------------------------------------
+   Tab Buttons
+--------------------------------------------------------- */
+
+.sea-admin-tab-button {
+    appearance: none;
+
+    position: relative;
+    z-index: 1;
+
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 13px 19px;
+
+    background: transparent;
+    color: var(--body-fg, #333);
+
+    border: 1px solid transparent;
+    border-radius: 5px 5px 0 0;
+
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+/* ---------------------------------------------------------
+   Hover
+--------------------------------------------------------- */
+
+.sea-admin-tab-button:not(.active):hover {
+    color: var(--link-fg, #417690);
+    background: var(--darkened-bg, #f8f8f8);
+}
+
+/* ---------------------------------------------------------
+   Active Tab
+--------------------------------------------------------- */
+
+.sea-admin-tab-button.active {
+    z-index: 2;
+
+    background: var(--body-bg, #fff);
+    color: var(--body-fg, #333);
+
+    border: 1px solid var(--hairline-color, #ccc);
+    border-bottom-color: transparent;
+
+    font-weight: 700;
+}
+
+/* Cover the horizontal line under active tab */
+.sea-admin-tab-button.active::after {
+    content: "";
+    position: absolute;
+
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    height: 1px;
+    background: var(--body-bg, #fff);
+}
+
+/* ---------------------------------------------------------
+   Focus
+--------------------------------------------------------- */
+
+.sea-admin-tab-button:focus-visible {
+    outline: 2px solid var(--link-fg, #417690);
+    outline-offset: -3px;
+}
+
+/* ---------------------------------------------------------
+   Validation Errors
+--------------------------------------------------------- */
+
+.sea-admin-tab-button.error {
+    color: #ba2121;
+}
+
+.sea-admin-tab-button.error::after {
+    content: " !";
+    font-weight: 700;
+}
+
+/* ---------------------------------------------------------
+   Tab Panels
+--------------------------------------------------------- */
+
+.sea-admin-tab[hidden] {
+    display: none !important;
+}
+
+.sea-admin-tab:not([hidden]) {
+    display: block;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+/* Hide original fieldset headings.
+   Their titles are displayed in the tab navigation. */
+
+.sea-admin-tab > h2[hidden] {
+    display: none !important;
+}
+
+/* ---------------------------------------------------------
+   Responsive
+--------------------------------------------------------- */
+
+@media (max-width: 767px) {
+    .sea-admin-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+    }
+
+    .sea-admin-tab-button {
+        padding: 11px 14px;
+        font-size: 13px;
+    }
+}

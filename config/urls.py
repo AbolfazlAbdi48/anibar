@@ -22,5 +22,6 @@ admin.autodiscover()
 
 urlpatterns = [
     path("", include("shipment_module.urls")),
+    path("", include("sea_freight.urls")),
     path("admin/", admin.site.urls),
 ]
