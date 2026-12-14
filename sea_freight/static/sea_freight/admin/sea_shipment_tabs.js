@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", function () {
     const fieldsets = Array.from(
         document.querySelectorAll(
@@ -100,7 +99,6 @@ document.addEventListener("DOMContentLoaded", function () {
         tabButtons.push(button);
         tabs.appendChild(button);
 
-        // The tab title is now displayed in the navigation.
         heading.hidden = true;
     });
 
@@ -112,6 +110,69 @@ document.addEventListener("DOMContentLoaded", function () {
         tabs,
         firstFieldset
     );
+
+    // Move Arrival Notice inlines into Tab 5.
+    const arrivalNoticeTab = fieldsets.find(function (fieldset) {
+        const heading = fieldset.querySelector(":scope > h2");
+
+        return heading &&
+            heading.textContent.trim() === "Arrival Notice";
+    });
+
+    if (arrivalNoticeTab) {
+        const inlineIds = [
+            "arrival_notice-group",
+            "arrival_notice_charges-group",
+            "arrival_notice_deposits-group",
+        ];
+
+        inlineIds.forEach(function (id) {
+            const inlineGroup = form.querySelector(`#${id}`);
+
+            if (inlineGroup) {
+                arrivalNoticeTab.appendChild(inlineGroup);
+            }
+        });
+    }
+
+    // Move Demurrage inline into Tab 6.
+    const demurrageTab = fieldsets.find(function (fieldset) {
+        return fieldset.classList.contains("sea-admin-tab-demurrage");
+    });
+
+    if (demurrageTab) {
+        const demurrageInline = form.querySelector("#demurrage-group");
+
+        if (demurrageInline) {
+            demurrageTab.appendChild(demurrageInline);
+        }
+    }
+
+    // Move Cheque & Deposit inline into Tab 7.
+    const chequeTab = fieldsets.find(function (fieldset) {
+        return fieldset.classList.contains("sea-admin-tab-cheque");
+    });
+
+    if (chequeTab) {
+        const chequeInline = form.querySelector("#cheque_deposit-group");
+
+        if (chequeInline) {
+            chequeTab.appendChild(chequeInline);
+        }
+    }
+
+    // Move Payment Status inline into Tab 8.
+    const paymentStatusTab = fieldsets.find(function (fieldset) {
+        return fieldset.classList.contains("sea-admin-tab-payment");
+    });
+
+    if (paymentStatusTab) {
+        const paymentStatusInline = form.querySelector("#payment_status-group");
+
+        if (paymentStatusInline) {
+            paymentStatusTab.appendChild(paymentStatusInline);
+        }
+    }
 
     activateTab(0);
 });
