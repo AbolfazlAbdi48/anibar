@@ -97,7 +97,7 @@ class OriginalBLAlarmFilter(admin.SimpleListFilter):
 
 
 # ============================================================
-# Inlines
+# Forms
 # ============================================================
 
 class SeaDemurrageContainerForm(forms.ModelForm):
@@ -285,6 +285,11 @@ class SeaPaymentStatusFormSet(BaseInlineFormSet):
         kwargs["parent_shipment"] = self.instance
 
         return kwargs
+
+
+# ============================================================
+# Inlines
+# ============================================================
 
 
 class ContainerInline(admin.TabularInline):
