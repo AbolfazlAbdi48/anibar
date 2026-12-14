@@ -1,0 +1,224 @@
+{% load static humanize %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Customer Deposit Receipt - {{ shipment.ref }}</title>
+
+    <style>
+        @page {
+            size: A4;
+            margin: 15mm;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            direction: rtl;
+            font-family: Tahoma, Arial, sans-serif;
+            color: #000;
+            margin: 0;
+            font-size: 15px;
+        }
+
+        .receipt {
+            width: 100%;
+            min-height: 267mm;
+            position: relative;
+        }
+
+        /* Header */
+
+        .header {
+            height: 100px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            direction: ltr;
+        }
+
+        .header-date {
+            direction: ltr;
+            text-align: left;
+            padding-top: 20px;
+            font-size: 17px;
+        }
+
+        .logo {
+            width: 150px;
+            height: auto;
+            object-fit: contain;
+        }
+
+        /* Title */
+
+        .title {
+            text-align: center;
+            font-size: 23px;
+            font-weight: bold;
+            margin: 15px 0 42px;
+        }
+
+        /* Description */
+
+        .description {
+            text-align: right;
+            font-size: 16px;
+            margin-bottom: 30px;
+            line-height: 2;
+        }
+
+        /* Receipt table */
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            direction: rtl;
+        }
+
+        th,
+        td {
+            border: 1px solid #444;
+            text-align: center;
+            padding: 12px 8px;
+            font-size: 16px;
+        }
+
+        th {
+            background-color: #d9d9d9;
+            font-weight: bold;
+        }
+
+        tbody td {
+            height: 58px;
+        }
+
+        .payment-type {
+            width: 20%;
+        }
+
+        .received-date {
+            width: 20%;
+        }
+
+        .amount {
+            width: 34%;
+        }
+
+        .reference {
+            width: 26%;
+        }
+
+        .amount-words {
+            text-align: right;
+            font-size: 15px;
+            font-weight: bold;
+            padding: 8px 12px;
+            height: auto;
+        }
+
+        /* Receiver */
+
+        .receiver {
+            position: absolute;
+            right: 0;
+            bottom: 130mm;
+            font-size: 17px;
+            text-align: right;
+        }
+
+        .print-button {
+            display: block;
+            margin: 20px auto;
+            padding: 9px 25px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        @media print {
+            .print-button {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="receipt">
+
+    <div class="header">
+
+        <div class="header-date">
+            {{ jalali_received_date }}
+        </div>
+
+        <img
+                class="logo"
+                src="{% static 'sea_freight/images/arrival_notice_logo.png' %}"
+                alt="ABP Cargo Services"
+        >
+
+    </div>
+
+    <h1 class="title">
+        رسید موقت دریافت سپرده نقدی حق توقف
+    </h1>
+
+    <div class="description">
+        بدینوسیله گواهی می شود مبلغ زیر از شرکت ............ دریافت شد.
+    </div>
+
+    <table>
+
+        <thead>
+        <tr>
+            <th class="payment-type">نوع پرداخت</th>
+            <th class="received-date">تاریخ دریافت</th>
+            <th class="amount">مبلغ به ریال</th>
+            <th class="reference">Reference</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr>
+            <td>واریز</td>
+
+            <td>
+                {{ jalali_received_date }}
+            </td>
+
+            <td>
+                {{ amount_formatted | intcomma }}
+            </td>
+
+            <td>
+                {{ deposit.shipment.ref }}
+            </td>
+        </tr>
+
+        <tr>
+            <td colspan="4" class="amount-words">
+                مبلغ دریافت شده:
+                {{ amount_in_words }}
+            </td>
+        </tr>
+
+        </tbody>
+
+    </table>
+
+    <div class="receiver">
+        دریافت کننده:
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,202 @@
+{% load static humanize %}
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Customer Cheque Receipt - {{ shipment.ref }}</title>
+
+    <style>
+        @page {
+            size: A4;
+            margin: 18mm 12mm;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Tahoma, Arial, sans-serif;
+            color: #111;
+            font-size: 13px;
+            margin: 0;
+            direction: rtl;
+        }
+
+        .receipt {
+            width: 100%;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            direction: ltr;
+            height: 115px;
+        }
+
+        .date {
+            direction: ltr;
+            text-align: left;
+            font-size: 13px;
+            padding-top: 15px;
+        }
+
+        .logo {
+            width: 105px;
+            height: auto;
+            object-fit: contain;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 24px;
+            font-weight: 900;
+            margin: 0 0 55px;
+        }
+
+        .description {
+            text-align: right;
+            font-size: 15px;
+            margin-bottom: 30px;
+            line-height: 2;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            direction: rtl;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        th,
+        td {
+            border: 1px solid #555;
+            padding: 12px 5px;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #d9d9d9;
+            font-weight: bold;
+        }
+
+        .reference,
+        .cheque-number,
+        .amount {
+            direction: ltr;
+        }
+
+        .amount-words {
+            border: 1px solid #555;
+            border-top: none;
+            padding: 8px 10px;
+            text-align: right;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .receiver {
+            margin-top: 85px;
+            text-align: right;
+            font-size: 14px;
+        }
+
+        .actions {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .print-button {
+            padding: 9px 22px;
+            border: none;
+            background: #333;
+            color: white;
+            cursor: pointer;
+        }
+
+        @media print {
+            .actions {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="receipt">
+    <div class="header" dir="rtl">
+        <div class="date">
+            {{ jalali_received_date }}
+        </div>
+
+        <img
+                src="{% static 'sea_freight/images/arrival_notice_logo.png' %}"
+                class="logo"
+                alt="ABP"
+        >
+    </div>
+
+    <h1>رسید موقت دریافت چک تضمین برگشت سالم</h1>
+
+    <div class="description">
+        بدینوسیله گواهی می‌شود چک زیر از شرکت
+        ................................
+        دریافت شد.
+    </div>
+
+    <table>
+        <colgroup>
+            <col style="width: 20%">
+            <col style="width: 22%">
+            <col style="width: 19%">
+            <col style="width: 19%">
+            <col style="width: 20%">
+        </colgroup>
+
+        <thead>
+        <tr>
+            <th>بانک</th>
+            <th>تاریخ چک</th>
+            <th>شماره چک</th>
+            <th>مبلغ به ریال</th>
+            <th>Reference</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr>
+            <td>{{ deposit.customer_cheque_bank }}</td>
+            <td>{{ jalali_received_date }}</td>
+            <td class="cheque-number">
+                {{ deposit.customer_cheque_no }}
+            </td>
+            <td class="amount">
+                {{ deposit.customer_cheque_amount|floatformat:0|intcomma }}
+            </td>
+            <td class="reference">
+                {{ shipment.ref }}
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div class="amount-words">
+        مبلغ دریافت شده:
+        {{ amount_in_words }}
+    </div>
+
+    <div class="receiver">
+        دریافت کننده:
+    </div>
+
+</div>
+
+</body>
+</html>

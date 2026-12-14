@@ -1,0 +1,598 @@
+{% load static number_filters humanize %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arrival Notice - {{ shipment.ref }}</title>
+    <style>
+        /* The supplied reference PDF is US Letter (612 × 792 pt), not A4. */
+        @page {
+            size: Letter;
+            margin: 0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            direction: rtl;
+            color: #111;
+            background: #fff;
+            font-family: "Vazirmatn", Tahoma, Arial, sans-serif;
+            font-size: 8.2pt;
+            line-height: 1.45;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .page {
+            width: 8.5in;
+            min-height: 11in;
+            height: auto;
+            padding: 0.28in 0.25in 0.25in;
+            margin: 0 auto;
+            overflow: visible;
+            position: relative;
+            background: #fff;
+            break-after: page;
+            page-break-after: always;
+        }
+
+        .page:last-child {
+            break-after: auto;
+            page-break-after: auto;
+        }
+
+        .ltr {
+            direction: ltr;
+            unicode-bidi: embed;
+            text-align: left;
+        }
+
+        .muted {
+            color: #555;
+        }
+
+        .red {
+            color: #c62828;
+        }
+
+        .header {
+            height: 0.86in;
+            display: grid;
+            grid-template-columns: 1.1in 1fr 2.15in;
+            align-items: start;
+            direction: ltr;
+            gap: 0.08in;
+        }
+
+        .logo {
+            width: 0.95in;
+            height: 0.82in;
+            object-fit: contain;
+            object-position: left top;
+        }
+
+        .document-title {
+            text-align: center;
+            padding-top: 0.05in;
+            direction: ltr;
+        }
+
+        .document-title h1 {
+            margin: 0;
+            font: 700 17pt Arial, sans-serif;
+            letter-spacing: .2px;
+        }
+
+        .document-title .date {
+            margin-top: 3px;
+            font: 700 11pt Arial, sans-serif;
+        }
+
+        .company {
+            direction: rtl;
+            text-align: right;
+            font-size: 7.1pt;
+            line-height: 1.7;
+            white-space: nowrap;
+        }
+
+        .intro {
+            margin: 0.03in 0 0.12in;
+            text-align: right;
+            line-height: 1.85;
+            font-size: 8pt;
+        }
+
+        .intro .greeting {
+            color: #c62828;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .intro p {
+            margin: 0;
+        }
+
+        .shipment-box {
+            border: 1px solid #111;
+            direction: ltr;
+            font: 700 7.4pt Arial, Tahoma, sans-serif;
+        }
+
+        .shipment-row {
+            display: grid;
+            border-bottom: 1px solid #111;
+            min-height: 0.205in;
+            align-items: center;
+        }
+
+        .shipment-row:last-child {
+            border-bottom: 0;
+        }
+
+        .shipment-row.three {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        .shipment-row.two {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .shipment-cell {
+            padding: 2px 4px;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .shipment-row .shipment-cell + .shipment-cell {
+            border-left: 1px solid #111;
+        }
+
+        .party-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border-bottom: 1px solid #111;
+        }
+
+        .party {
+            padding: 3px 4px;
+            min-width: 0;
+        }
+
+        .party + .party {
+            border-left: 1px solid #111;
+        }
+
+        .container-line {
+            display: grid;
+            grid-template-columns: 0.28in 1fr;
+            min-height: 0.19in;
+            border-top: 1px solid #111;
+            align-items: center;
+        }
+
+        .container-line .number {
+            text-align: center;
+            border-right: 1px solid #111;
+            padding: 1px;
+        }
+
+        .container-line .description {
+            padding: 1px 5px;
+        }
+
+        .goods {
+            direction: ltr;
+            text-align: left;
+            font: 700 7.3pt Arial, sans-serif;
+            margin: 3px 0 0.18in;
+            line-height: 1.45;
+            overflow-wrap: anywhere;
+        }
+
+        .section-title {
+            font-weight: 700;
+            margin: 0 0 2px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            table-layout: fixed;
+        }
+
+        th, td {
+            border: 1px solid #111;
+            padding: 2px 3px;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #dedede;
+            font-weight: 700;
+        }
+
+        .charges {
+            direction: rtl;
+            font-size: 6.7pt;
+            line-height: 1.25;
+        }
+
+        .charges thead tr:first-child th {
+            height: 0.22in;
+        }
+
+        .charges thead tr:nth-child(2) th {
+            height: 0.22in;
+        }
+
+        .charges .index {
+            width: 5%;
+            text-align: center;
+        }
+
+        .charges .service {
+            width: 22%;
+            text-align: center;
+        }
+
+        .charges .amount {
+            width: 12.16%;
+            text-align: center;
+            direction: ltr;
+            font-family: Arial, sans-serif;
+            font-size: 0.6rem;
+        }
+
+        .charges .group {
+            text-align: center;
+        }
+
+        .charges tbody td {
+            height: 0.235in;
+        }
+
+        .charges .total td {
+            font-weight: 700;
+        }
+
+        .charges .total .grand {
+            color: #c62828;
+        }
+
+        .deposits-wrap {
+            margin-top: 0.17in;
+        }
+
+        .deposits-title {
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .deposits {
+            font-size: 7pt;
+        }
+
+        .deposits th, .deposits td {
+            text-align: center;
+            height: 0.27in;
+        }
+
+        .deposits .deposit-description {
+            text-align: center;
+        }
+
+        .deposits .money {
+            direction: ltr;
+            font-family: Arial, sans-serif;
+            font-size: 0.8rem;
+        }
+
+        .notes {
+            margin-top: 0.26in;
+        }
+
+        .notes-title {
+            color: #c62828;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .notes > ol {
+            list-style: none;
+            margin: 0;
+            padding-right: 22px;
+            padding-left: 0;
+        }
+
+        .notes > ol > li {
+            position: relative;
+            margin: 0 0 4px;
+            padding: 0;
+            text-align: justify;
+            line-height: 1.65;
+        }
+
+        .notes > ol > li::before {
+            counter-increment: notes;
+            content: counter(notes, persian) ".";
+            position: absolute;
+            right: -22px;
+            top: 0;
+            width: 18px;
+            text-align: right;
+            direction: rtl;
+            font-weight: normal;
+        }
+
+        .page-one .notes > ol {
+            counter-reset: notes 0;
+        }
+
+        .page-two-notes {
+            margin-top: 0.08in;
+        }
+
+        .page-two-notes ol {
+            counter-reset: notes 5;
+        }
+
+        .page-two-notes > ol > li {
+            margin-bottom: 8px;
+            line-height: 1.7;
+        }
+
+        @counter-style persian {
+            system: numeric;
+            symbols: "۰" "۱" "۲" "۳" "۴" "۵" "۶" "۷" "۸" "۹";
+            suffix: "";
+        }
+
+        @media screen {
+            body {
+                background: #e8e8e8;
+                padding: 18px 0;
+            }
+
+            .page {
+                margin: 0 auto 18px;
+                box-shadow: 0 2px 12px #0002;
+            }
+        }
+
+        @media print {
+            body {
+                background: #fff;
+            }
+
+            .page {
+                margin: 0;
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<main>
+    <!-- PAGE 1 -->
+    <section class="page page-one">
+        <header class="header">
+            <img class="logo" src="{% static 'sea_freight/images/arrival_notice_logo.png' %}" alt="ABP Cargo Services">
+            <div class="document-title">
+                <h1>ARRIVAL NOTICE</h1>
+                <div class="date">({{ notice_date_display|default:notice.notice_date|date:'Y-m-d' }})</div>
+            </div>
+            <div class="company">
+                <strong>شرکت حمل و نقل بین المللی آنی بار پرواز</strong><br>
+                خیابان میرزای شیرازی، بالاتر از مطهری،<br>
+                خیابان نعیمی، پلاک ۱۷، واحد ۲<br>
+                تلفن:{{ 88702761 | persian_numbers }}-۰{{ 21 | persian_numbers }}
+            </div>
+        </header>
+
+        <section class="intro">
+            <div class="greeting">مشتری گرامی، با سلام و احترام</div>
+            <p>به آگاهی می‌رساند محموله با مشخصات ذیل در تاریخ
+                <strong>{{ customs_arrival_date_display | persian_numbers }}</strong> وارد
+                گمرک مقصد شده است.</p>
+            <p>لطفاً با هماهنگی قبلی جهت تشریفات اداری به این شرکت مراجعه نمایید.</p>
+        </section>
+
+        <section class="shipment-box">
+            <div class="shipment-row three">
+                <div class="shipment-cell">Shipment Type: {{ shipment.get_mode_display|default:'FCL' }}</div>
+                <div class="shipment-cell">Ref No.: {{ shipment.ref|default:'—' }}</div>
+                <div class="shipment-cell">BL Status: {{ shipment.get_mbl_type_display|default:'—' }}</div>
+            </div>
+            <div class="shipment-row three">
+                <div class="shipment-cell">BL No: {{ shipment.mbl_no|default:'—' }}</div>
+                <div class="shipment-cell">Origin: {{ origin_display|default:'—' }}</div>
+                <div class="shipment-cell">Destination: {{ destination_display|default:'—' }}</div>
+            </div>
+            <div class="shipment-row two">
+                <div class="shipment-cell" style="grid-column: 1 / -1; border-left: 0;">
+                    Vessel: {{ notice.vessel_name|default:'—' }}</div>
+            </div>
+            <div class="party-row">
+                <div class="party">Shipper:
+                    {{ shipment.hbl_shipper.name|default:'—' }}{% if shipper_address_display %}<br>
+                        {{ shipper_address_display }}{% endif %}</div>
+                <div class="party">Consignee:
+                    {{ shipment.hbl_cnee.name|default:'—' }}{% if shipment.hbl_cnee.company %} -
+                        {{ shipment.hbl_cnee.company }}{% endif %}{% if consignee_address_display %}<br>
+                        {{ consignee_address_display }}{% endif %}</div>
+            </div>
+            {% for item in container_summary %}
+                <div class="container-line">
+                    <div class="number">{{ forloop.counter }}</div>
+                    <div class="description">{{ item.count }}, {{ item.description }}</div>
+                </div>
+            {% empty %}
+                <div class="container-line">
+                    <div class="number">—</div>
+                    <div class="description">No container information</div>
+                </div>
+            {% endfor %}
+        </section>
+
+        <div class="goods">Goods Description: {{ shipment.bl_description|default:'—' }}</div>
+
+        <table class="charges">
+            <colgroup>
+                <col style="width:5%">
+                <col style="width:22%">
+                <col span="3" style="width:12.16%">
+                <col span="3" style="width:12.16%">
+            </colgroup>
+            <thead>
+            <tr>
+                <th class="index" rowspan="2">ردیف</th>
+                <th class="service" rowspan="2">شرح خدمات</th>
+                <th class="group" colspan="3">خروج کانتینر پر (ریال)</th>
+                <th class="group" colspan="3">تخلیه در محوطه (ریال)</th>
+            </tr>
+            <tr>
+                <th>مبلغ خالص</th>
+                <th>VAT</th>
+                <th>قابل پرداخت</th>
+                <th>مبلغ خالص</th>
+                <th>VAT</th>
+                <th>قابل پرداخت</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for charge in charges %}
+                <tr>
+                    <td class="index">{{ forloop.counter | persian_numbers }}</td>
+                    <td>{{ charge.service_fa }}</td>
+                    <td class="amount">{{ charge.full_container_out_net| floatformat:0 | intcomma:False | persian_numbers | default_if_none:'-' }}</td>
+                    <td class="amount">{{ charge.full_container_out_vat| floatformat:0 | intcomma:False | persian_numbers | default_if_none:'-' }}</td>
+                    <td class="amount">{{ charge.full_container_out_payable| floatformat:0 | intcomma:False | persian_numbers | default_if_none:'-' }}</td>
+                    <td class="amount">{{ charge.depot_unloading_net| floatformat:0 | intcomma:False | persian_numbers | default_if_none:'-' }}</td>
+                    <td class="amount">{{ charge.depot_unloading_vat| floatformat:0 | intcomma:False | persian_numbers | default_if_none:'-' }}</td>
+                    <td class="amount">{{ charge.depot_unloading_payable| floatformat:0 | intcomma:False | persian_numbers | default_if_none:'-' }}</td>
+                </tr>
+            {% endfor %}
+            <tr class="total">
+                <td colspan="2">مجموع مبالغ (ریال)</td>
+                <td class="amount">{{ charge_totals.full_container_out_net| floatformat:0 | intcomma:False| persian_numbers | default:'-' }}</td>
+                <td class="amount">{{ charge_totals.full_container_out_vat| floatformat:0 | intcomma:False| persian_numbers | default:'-' }}</td>
+                <td class="amount grand">{{ charge_totals.full_container_out_payable| floatformat:0 | intcomma:False| persian_numbers | default:'-' }}</td>
+                <td class="amount">{{ charge_totals.depot_unloading_net| floatformat:0 | intcomma:False| persian_numbers | default:'-' }}</td>
+                <td class="amount">{{ charge_totals.depot_unloading_vat| floatformat:0 | intcomma:False| persian_numbers | default:'-' }}</td>
+                <td class="amount grand">{{ charge_totals.depot_unloading_payable| floatformat:0 | intcomma:False| persian_numbers | default:'-' }}</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <section class="deposits-wrap">
+            <div class="deposits-title">سپرده‌ها:</div>
+            <table class="deposits">
+                <thead>
+                <tr>
+                    <th style="width:7%">ردیف</th>
+                    <th style="width:13%">نوع سپرده</th>
+                    <th style="width:34%">شرح سپرده</th>
+                    <th style="width:18%">خروج کانتینر پر</th>
+                    <th style="width:18%">تخلیه در محوطه</th>
+                    <th style="width:10%">واحد</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for deposit in deposits %}
+                    <tr>
+                        <td>{{ forloop.counter | persian_numbers }}</td>
+                        <td>
+                            {% if deposit.deposit_type == 'cash' %}
+                                نقدی
+                            {% elif deposit.deposit_type == 'cheque' %}
+                                چک
+                            {% endif %}
+                        </td>
+                        <td class="deposit-description">
+                            {% if deposit.deposit_type == 'cash' %}
+                                ﺳﭙﺮده ﺣﻖ ﺗﻮﻗﻒ
+                            {% elif deposit.deposit_type == 'cheque' %}
+                                ﭼﮏ ﺗﻀﻤﯿﻦ ﺑﺮﮔﺸﺖ ﺳﺎﻟﻢ ﮐﺎﻧﺘﯿﻨﺮ
+                            {% endif %}
+                        </td>
+                        <td class="money">{{ deposit.full_container_out_amount| floatformat:0 | intcomma:False | persian_numbers | default_if_none:'-' }}</td>
+                        <td class="money">{{ deposit.depot_unloading_amount| floatformat:0 | intcomma:False | persian_numbers | default_if_none:'-' }}</td>
+                        <td class="ltr">IRR</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <section class="notes">
+            <div class="notes-title">ملاحظات:</div>
+            <ol>
+                <li>ساعات کاری شرکت روزهای شنبه تا چهارشنبه از ساعت ۸:۳۰ لغایت ۱۵:۳۰ و روزهای پنجشنبه از ساعت ۸:۳۰ لغایت
+                    ۱۱:۳۰ می‌باشد.
+                </li>
+                <li>لطفاً برای دریافت ترخیصیه با در دست داشتن سه نسخه اصلی بارنامه یا تأییدیه ریلیز و معرفی‌نامه کتبی به
+                    این شرکت مراجعه فرمایید.
+                </li>
+                <li>داشتن اصل معرفی‌نامه یا وکالت‌نامه از صاحب کالا الزامی می‌باشد.</li>
+                <li>حق توقف کانتینرها مطابق با جدول مندرج در بارنامه است و در صورت عدم درج در بارنامه برابر با آخرین
+                    تعرفه انجمن کشتیرانی و خدمات وابسته ایران ملاک عمل خواهد بود. همچنین مراجعه جهت اخذ ترخیصیه به
+                    منزله‌ی قبولی کل مفاد مندرج در بارنامه است.
+                </li>
+                <li>کانتینرهایی که جهت انجام عملیات استریپ به انبار CFS منتقل می‌گردند تا زمان خروج مشمول هزینه
+                    انبارداری و حق توقف می‌شوند. لذا ضروری است صاحب کالا حداکثر ظرف مدت یک هفته مراتب را به این شرکت
+                    اطلاع دهد؛ در غیر این صورت مبنای حق توقف تاریخ صدور قبض انبار صادره توسط بندر خواهد بود.
+                </li>
+            </ol>
+        </section>
+    </section>
+
+    <!-- PAGE 2 -->
+    <section class="page page-two">
+        <section class="notes page-two-notes">
+            <ol start="6">
+                <li>صاحب کالا موظف است به محض رؤیت کانتینر و باز کردن پلمپ هرگونه وضعیت خسارت و یا کثیف بودن کانتینر را
+                    به شرکت کشتیرانی اعلام نماید؛ در غیر این صورت هیچ‌گونه مسئولیتی بابت هزینه خسارت که متعاقباً به صاحب
+                    کالا اعلام می‌گردد متوجه شرکت حمل نخواهد بود و صاحب کالا موظف به پرداخت آن می‌باشد.
+                </li>
+                <li>
+                    احتراماً موارد ذیل برای ثبت چک موضوع تعهدنامه جهت اخذ ترخیصیه الزامی می‌باشد:
+                    <ul>
+                        <li>چک صیادی جدید (بنفش) به تاریخ سه ماه بعد از مراجعه حضوری باشد.</li>
+                        <li>چک فاقد خط‌خوردگی و پشت‌نویسی باشد.</li>
+                        <li>در سامانه ثبت چک صیاد بابت: خرید خدمات و قسمت شرح: شرکت آنی بار پرواز با شناسه ملی
+                            ۱۰۱۰۲۱۲۲۰۰۴ باشد.
+                        </li>
+                        <li>رسید تأیید واگذاری چک را هنگام ترخیصیه همراه خود داشته باشید.</li>
+                        <li>از پذیرفتن چک شخص و وکیل معذوریم؛ چک حتماً به نام صاحب بار (صاحب کالا) باشد.</li>
+                        <li>چک و تعهدنامه هر دو با هم یا نزد دفتر تهران یا نزد دفتر بندر مقصد تحویل گرفته می‌شود.</li>
+                    </ul>
+                </li>
+                <li>حق توقف کانتینرهای وارداتی طبق تعرفه انجمن کشتیرانی، کانتینرهای ویژه دو برابر و کانتینرهای یخچالی سه
+                    برابر محاسبه می‌شود.
+                </li>
+                <li>تذکر: کالا پس از گذشت دو ماه از تاریخ ورود به بندر متروکه و طبق آخرین قوانین با آن عمل و در این
+                    رابطه اخطار مجدد ابلاغ نخواهد شد.
+                </li>
+                <li>همراه داشتن اطلاعات شناسایی (کد اقتصادی، شناسه ملی، شماره ثبت، کد پستی ۱۰ رقمی، شماره ملی و نشانی و
+                    تلفن) مربوط به صاحب کالا الزامی می‌باشد.
+                </li>
+                <li>لطفاً مبالغ فوق را به شماره حساب <span class="ltr">{{ 7638296988 | persian_numbers }}</span> و شماره
+                    شبا <span class="ltr">IR{{ 820120000000007638296988 | persian_numbers }}</span>
+                    نزد بانک ملت به نام شرکت آنی بار پرواز واریز نمایید.
+                </li>
+            </ol>
+        </section>
+    </section>
+</main>
+</body>
+</html>

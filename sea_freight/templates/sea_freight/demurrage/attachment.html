@@ -1,0 +1,541 @@
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Detention Rider Attachment</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #f1f1f1;
+            color: #111;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11px;
+        }
+
+        .document {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #fff;
+        }
+
+        .document-title {
+            position: relative;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .document-title h1 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .document-title .date {
+            position: absolute;
+            top: 5px;
+            right: 0;
+            font-size: 10px;
+        }
+
+        .base-date {
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 11px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            border: 1px solid #222;
+            padding: 6px 5px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #e8e8e8;
+            font-weight: 700;
+        }
+
+        .header-info {
+            margin-bottom: 15px;
+            border: 2px solid #222;
+        }
+
+        .header-info td {
+            width: 50%;
+            padding: 5px 8px;
+            border: none;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .header-info strong {
+            margin-right: 4px;
+        }
+
+        .container-table {
+            margin-bottom: 12px;
+            border: 2px solid #222;
+        }
+
+        .container-table th {
+            font-size: 10px;
+        }
+
+        .container-table td {
+            height: 34px;
+        }
+
+        .container-table .amount-cell {
+            padding: 3px;
+        }
+
+        .amount-cell div {
+            padding: 3px 0;
+        }
+
+        .amount-cell div:not(:last-child) {
+            border-bottom: 1px solid #aaa;
+        }
+
+        .summary-row td {
+            padding: 5px 8px;
+            font-weight: 600;
+        }
+
+        .summary-row .summary-label {
+            text-align: right;
+        }
+
+        .summary-row .summary-value {
+            width: 18%;
+            text-align: center;
+        }
+
+        .financial-summary {
+            margin: 15px 0 25px;
+            border: 2px solid #222;
+        }
+
+        .financial-summary th {
+            height: 38px;
+            font-size: 11px;
+        }
+
+        .financial-summary td {
+            height: 35px;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        .section-title {
+            margin: 20px 0 10px;
+            padding: 8px;
+            border: 2px solid #222;
+            text-align: center;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .tariff-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0;
+            border: 2px solid #222;
+        }
+
+        .tariff-group {
+            min-width: 0;
+        }
+
+        .tariff-group:not(:last-child) {
+            border-right: 2px solid #222;
+        }
+
+        .tariff-group table th,
+        .tariff-group table td {
+            padding: 5px 3px;
+            font-size: 10px;
+        }
+
+        .tariff-group .category-title {
+            font-size: 12px;
+            background: #dedede;
+        }
+
+        .bank-info {
+            margin-top: 15px;
+            padding: 8px;
+            border: 2px solid #222;
+            background: #e8e8e8;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .empty-value {
+            color: #777;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 5px;
+            }
+
+            .document {
+                padding: 10px;
+                overflow-x: auto;
+            }
+
+            .document-title .date {
+                position: static;
+                margin-top: 8px;
+            }
+
+            .header-info td {
+                display: block;
+                width: 100%;
+            }
+
+            .container-table {
+                min-width: 850px;
+            }
+
+            .financial-summary {
+                min-width: 600px;
+            }
+
+            .tariff-container {
+                min-width: 650px;
+            }
+        }
+
+        @media print {
+            body {
+                padding: 0;
+                background: #fff;
+            }
+
+            .document {
+                max-width: none;
+                padding: 8mm;
+            }
+
+            .container-table {
+                page-break-inside: auto;
+            }
+
+            .container-table tr {
+                page-break-inside: avoid;
+            }
+
+            .financial-summary,
+            .tariff-container,
+            .bank-info {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="document">
+
+    <!-- DOCUMENT TITLE -->
+    <div class="document-title">
+        <h1>Detention Rider Attachment</h1>
+
+        <div class="date">
+            <strong>Date:</strong>
+            {{ document.date }}
+        </div>
+    </div>
+
+    <div class="base-date">
+        <strong>Detention Base Date:</strong>
+        {{ document.detention_base_date }}
+    </div>
+
+
+    <!-- SHIPMENT INFORMATION -->
+    <table class="header-info">
+        <tr>
+            <td>
+                <strong>Direction:</strong>
+                {{ document.direction }}
+            </td>
+
+            <td>
+                <strong>Voyage:</strong>
+                {{ document.voyage|default:"-" }}
+            </td>
+        </tr>
+
+        <tr>
+            <td>
+                <strong>Shipment:</strong>
+                {{ document.shipment_ref }}
+            </td>
+
+            <td>
+                <strong>BL:</strong>
+                {{ document.bl|default:"-" }}
+            </td>
+        </tr>
+
+        <tr>
+            <td>
+                <strong>Invoice:</strong>
+                {{ document.invoice_no|default:"-" }}
+            </td>
+
+            <td>
+                <strong>Client:</strong>
+                {{ document.client_name }}
+            </td>
+        </tr>
+    </table>
+
+
+    <!-- CONTAINER DETAILS -->
+    <table class="container-table">
+
+        <thead>
+        <tr>
+            <th rowspan="2">#</th>
+            <th rowspan="2">Container</th>
+            <th rowspan="2">Size<br>Type</th>
+            <th rowspan="2">Depot</th>
+            <th rowspan="2">Discharge</th>
+            <th rowspan="2">MT Return<br>Body Status</th>
+            <th rowspan="2">
+                Ex. Rate<br>
+                from USD<br>to IRR
+            </th>
+            <th rowspan="2">Total</th>
+            <th rowspan="2">Free</th>
+            <th rowspan="2">Pay</th>
+            <th colspan="3">Amount</th>
+        </tr>
+
+        <tr>
+            <th>Net Amount</th>
+            <th>VAT</th>
+            <th>Total Amount</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        {% for item in containers %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+
+                <td>
+                    {{ item.container_no }}
+                </td>
+
+                <td>
+                    {{ item.size_type }}
+                </td>
+
+                <td>
+                    {{ item.depot|default:"-" }}
+                </td>
+
+                <td>
+                    {{ item.discharge_date|date:"Y/m/d" }}
+                </td>
+
+                <td>
+                    {{ item.mt_return_date|date:"Y/m/d"|default:"-" }}
+                    <br>
+                    {{ item.mt_return_status|default:"-" }}
+                </td>
+
+                <td>
+                    {{ item.exchange_rate|intcomma }}
+                </td>
+
+                <td>{{ item.total_days }}</td>
+
+                <td>{{ item.free_days }}</td>
+
+                <td>{{ item.pay_days }}</td>
+
+                <td class="amount-cell">
+                    {{ item.net_amount|floatformat:2|intcomma }}
+                </td>
+
+                <td class="amount-cell">
+                    {{ item.vat_amount|floatformat:2|intcomma }}
+                </td>
+
+                <td class="amount-cell">
+                    {{ item.total_amount|floatformat:2|intcomma }}
+                </td>
+            </tr>
+
+        {% empty %}
+            <tr>
+                <td colspan="13" class="empty-value">
+                    No containers registered.
+                </td>
+            </tr>
+        {% endfor %}
+
+        <tr class="summary-row">
+            <td colspan="10" class="summary-label">
+                Sum of the Net Amount in USD:
+            </td>
+            <td colspan="3" class="summary-value">
+                {{ totals.net_usd|floatformat:2|intcomma }}
+            </td>
+        </tr>
+
+        <tr class="summary-row">
+            <td colspan="10" class="summary-label">
+                Sum of the VAT in USD:
+            </td>
+            <td colspan="3" class="summary-value">
+                {{ totals.vat_usd|floatformat:2|intcomma }}
+            </td>
+        </tr>
+
+        <tr class="summary-row">
+            <td colspan="10" class="summary-label">
+                Sum of the Amount in USD:
+            </td>
+            <td colspan="3" class="summary-value">
+                {{ totals.amount_usd|floatformat:2|intcomma }}
+            </td>
+        </tr>
+
+        </tbody>
+    </table>
+
+
+    <!-- FINANCIAL SUMMARY -->
+    <table class="financial-summary">
+
+        <thead>
+        <tr>
+            <th>Total Amount in<br>USD</th>
+            <th>Total Amount in<br>IRR</th>
+            <th>Total Paid Collect<br>Amount in IRR</th>
+            <th>Total Payable Amount in<br>IRR</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr>
+            <td>
+                {{ totals.amount_usd|floatformat:2|intcomma }}
+            </td>
+
+            <td>
+                {{ totals.amount_irr|floatformat:0|intcomma }}
+            </td>
+
+            <td>
+                {{ totals.paid_irr|floatformat:0|intcomma }}
+            </td>
+
+            <td>
+                {{ totals.payable_irr|floatformat:0|intcomma }}
+            </td>
+        </tr>
+        </tbody>
+
+    </table>
+
+
+    <!-- TARIFF TABLES -->
+    <div class="section-title">
+        LINE DETENTION TARIFF
+    </div>
+
+    <div class="tariff-container">
+
+        {% for group in tariff_groups %}
+            <div class="tariff-group">
+
+                <table>
+                    <thead>
+                    <tr>
+                        <th colspan="4" class="category-title">
+                            {{ group.title }}
+                        </th>
+                    </tr>
+
+                    <tr>
+                        <th colspan="2"></th>
+                        <th>20'</th>
+                        <th>40'</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for rate in group.rates %}
+                        <tr>
+                            <td>
+                                {{ forloop.counter }}
+                            </td>
+                            <td>
+                                {{ rate.day_range }}
+                            </td>
+
+                            <td>
+                                {% if rate.rate_20ft == 0 %}
+                                    FREE
+                                {% else %}
+                                    {{ rate.rate_20ft|floatformat:0 }} USD
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if rate.rate_40ft == 0 %}
+                                    FREE
+                                {% else %}
+                                    {{ rate.rate_40ft|floatformat:0 }} USD
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+
+            </div>
+        {% endfor %}
+
+    </div>
+
+
+    <!-- BANK INFORMATION -->
+    <div class="bank-info" dir="rtl">
+        <span>بانک ملت // شرکت آنی بار پرواز //</span>
+        <span>شماره حساب: {{ bank_info.Account }} //</span>
+        <span>شماره شبا: {{ bank_info.IBAN }}</span>
+    </div>
+
+</div>
+
+</body>
+</html>
