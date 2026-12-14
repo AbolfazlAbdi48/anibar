@@ -460,13 +460,6 @@ class SeaChequeDepositInline(admin.StackedInline):
             url,
         )
 
-        return format_html(
-            '<a class="button" href="{}" target="_blank">'
-            'Print Deposit Receipt'
-            '</a>',
-            url,
-        )
-
 
 class SeaPaymentStatusInline(admin.StackedInline):
     model = SeaPaymentStatus
