@@ -38,6 +38,8 @@ class SeaShipment(models.Model):
         User,
         on_delete=models.PROTECT,
         related_name="sea_shipments",
+        null=True,
+        blank=True,
         verbose_name="S/P",
     )
 
@@ -45,6 +47,8 @@ class SeaShipment(models.Model):
         "sea_freight.SeaPolList",
         on_delete=models.PROTECT,
         related_name="sea_shipments_pol",
+        null=True,
+        blank=True,
         verbose_name="P.O.L",
     )
 
@@ -52,6 +56,8 @@ class SeaShipment(models.Model):
         "sea_freight.SeaPodList",
         on_delete=models.PROTECT,
         related_name="sea_shipments_pod",
+        null=True,
+        blank=True,
         verbose_name="P.O.D",
     )
 
